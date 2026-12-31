@@ -2,9 +2,17 @@
 
 <img src="assets/icon.png?v=mtg-27" alt="MarkToGo logo with multicolor MTG lettering, a gold AI spark and an orange-red 27" width="96" height="96">
 
-[简体中文](README.zh-CN.md) · [Website](https://scstc.github.io/mark-to-go/?lang=en) · [User guide](https://scstc.github.io/mark-to-go/?lang=en#guide-install) · [Release history](https://scstc.github.io/mark-to-go/?lang=en#releases) · [Latest release](https://github.com/scstc/mark-to-go/releases/latest) · [Obsidian directory](https://community.obsidian.md/plugins/mark-to-go)
+**Right-click an Obsidian note and share the Markdown with its images intact.** MarkToGo uploads local images to your own image host and copies Markdown with online image links. Your note and attachments stay unchanged.
 
-Share an Obsidian note without sending its images separately. **MarkToGo uploads local images through PicList or directly to Alibaba Cloud OSS or AWS S3 and copies Markdown with online image links. Your original note stays unchanged.**
+**[Install MarkToGo](https://community.obsidian.md/plugins/mark-to-go)** · [简体中文](README.zh-CN.md) · [Website](https://scstc.github.io/mark-to-go/?lang=en) · [User guide](https://scstc.github.io/mark-to-go/?lang=en#guide-install) · [Connect Codex or Claude Code](#external-assistants-mcp) · [Latest release](https://github.com/scstc/mark-to-go/releases/latest)
+
+| In your vault | In the copy you paste into a blog or Markdown editor |
+| --- | --- |
+| `![[forest.jpg]]` | `![forest](https://img.example.org/forest.jpg)` |
+
+On desktop, [set up your image host](#choose-an-upload-method) with Alibaba Cloud OSS, AWS S3 or PicList. Right-click a note, choose **MarkToGo**, then paste. The URL above is an example. Check that your recipients can open the image links before sharing.
+
+With the optional [MCP connection](#external-assistants-mcp), ask your assistant to “share this note.” It returns the Markdown for you to review and send.
 
 ## Usage walkthrough
 
@@ -144,6 +152,8 @@ Manual exports and authorized MCP calls send local images through your PicList C
 To upload and save exports, the plugin accesses Node.js/PicList, your PicList configuration and installed plugins, temporary files, and Downloads or your chosen export folder outside the vault. Temporary copies protect the original images and configuration. See the [advanced guide](docs/advanced.md) for details.
 
 ## Development
+
+[Release history](https://scstc.github.io/mark-to-go/?lang=en#releases)
 
 Build, cache behavior, limitations, and the roadmap are in the [advanced guide](docs/advanced.md). Versions follow **`YY.quarter.release-number`**: `26.4.1` means the first release in Q4 2026, followed by `26.4.2`.
 

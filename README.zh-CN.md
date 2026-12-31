@@ -2,9 +2,17 @@
 
 <img src="assets/icon.png?v=mtg-27" alt="MarkToGo 图标，三色 MTG 字标、金色 AI 星芒和橙红色的 27" width="96" height="96">
 
-[English](README.md) · [官网](https://scstc.github.io/mark-to-go/?lang=zh) · [使用手册](https://scstc.github.io/mark-to-go/?lang=zh#guide-install) · [版本历史](https://scstc.github.io/mark-to-go/?lang=zh#releases) · [最新版本](https://github.com/scstc/mark-to-go/releases/latest) · [Obsidian 插件目录](https://community.obsidian.md/plugins/mark-to-go)
+**右键分享 Obsidian 笔记，让对方也能看到图片。** MarkToGo 将本地图片上传到你配置的图床，把带在线图片链接的 Markdown 复制到剪贴板。原笔记和附件留在原处。
 
-分享 Obsidian 笔记时，不再需要把图片一起打包发给对方。**MarkToGo 通过 PicList、阿里云 OSS 或 AWS S3 上传本地图片，生成使用在线图片地址的 Markdown 并复制到剪贴板，原笔记保持不变。**
+**[安装 MarkToGo](https://community.obsidian.md/plugins/mark-to-go)** · [English](README.md) · [官网](https://scstc.github.io/mark-to-go/?lang=zh) · [使用手册](https://scstc.github.io/mark-to-go/?lang=zh#guide-install) · [连接 Codex 或 Claude Code](#外部助手mcp) · [最新版本](https://github.com/scstc/mark-to-go/releases/latest)
+
+| 原笔记中的本地图片 | 粘贴到博客或其他 Markdown 编辑器的副本 |
+| --- | --- |
+| `![[forest.jpg]]` | `![forest](https://img.example.org/forest.jpg)` |
+
+在桌面版 Obsidian 中[配置图床](#选择上传方式)后，右键笔记，选择 **MarkToGo**，再粘贴到目标编辑器。支持阿里云 OSS、AWS S3 和 PicList。上表为示例地址，分享前请确认收件人能打开图片链接。
+
+也可以通过可选的 [MCP 连接](#外部助手mcp)让助手“帮我分享这篇笔记”。助手会返回分享版 Markdown，由你决定发给谁。
 
 ## 使用演示
 
@@ -144,6 +152,8 @@ CLI 默认的 `~/.piclist/config.json` 是另一个文件，**请使用刚才在
 为完成上传和按需保存，插件会访问 Vault 外的 Node.js / PicList、PicList 配置及已安装插件、临时文件，以及 Downloads 或自定义导出目录。使用临时副本保护原图片和配置，详情见[进阶说明](docs/advanced.zh-CN.md)。
 
 ## 开发说明
+
+[版本历史](https://scstc.github.io/mark-to-go/?lang=zh#releases)
 
 构建方式、缓存细节、功能限制及 TODO 见[进阶说明](docs/advanced.zh-CN.md)。版本采用 **`年份后两位.季度.第几次发版`**，例如 `26.4.1` 表示 2026 年第 4 季度首次发版，同季度下一版为 `26.4.2`。
 

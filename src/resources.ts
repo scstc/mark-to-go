@@ -12,7 +12,7 @@ export interface ImageReference {
 	fragment: string;
 }
 
-const IMAGE_EXTENSION = /\.(png|jpe?g|gif|webp|svg)$/i;
+export const IMAGE_EXTENSION = /\.(png|jpe?g|gif|webp|svg)$/i;
 const REMOTE_IMAGE = /^(?:https?:\/\/|\/\/|data:)/i;
 
 export function collectImages(markdown: string): ImageReference[] {

@@ -1,6 +1,6 @@
 # MarkToGo
 
-<img src="assets/icon.svg" alt="MarkToGo MTG 图标" width="80" height="80">
+<img src="assets/icon.png?v=mtg-27" alt="MarkToGo 图标，三色 MTG 字标、金色 AI 星芒和橙红色的 27" width="96" height="96">
 
 [English](README.md) · [官网](https://scstc.github.io/mark-to-go/?lang=zh) · [使用手册](https://scstc.github.io/mark-to-go/?lang=zh#guide-install) · [版本历史](https://scstc.github.io/mark-to-go/?lang=zh#releases) · [最新版本](https://github.com/scstc/mark-to-go/releases/latest) · [Obsidian 插件目录](https://community.obsidian.md/plugins/mark-to-go)
 
@@ -8,7 +8,7 @@
 
 ## 使用演示
 
-<a href="https://scstc.github.io/mark-to-go/usage-demo-zh-animated.png?v=hd-2880">
+<a href="https://scstc.github.io/mark-to-go/usage-demo-zh-animated.png?v=27.1.1">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/site/public/usage-demo-zh.png">
     <img src="docs/site/public/usage-demo-zh-animated.png" alt="MarkToGo 使用流程：选择 OSS 或 S3，右键笔记，将本地图片转为在线链接，再复制分享版 Markdown 或文件。" width="960">
@@ -17,7 +17,7 @@
 
 2880 × 1620 高清 PNG 动画，约 13 秒循环，使用示例笔记和预设图床配置，不执行真实上传。**复制文件** 仅支持 Windows；系统开启减少动画时显示静态预览。
 
-[放大查看高清动画](https://scstc.github.io/mark-to-go/usage-demo-zh-animated.png?v=hd-2880) · [到官网播放或暂停](https://scstc.github.io/mark-to-go/?lang=zh#demo)
+[放大查看高清动画](https://scstc.github.io/mark-to-go/usage-demo-zh-animated.png?v=27.1.1) · [到官网播放或暂停](https://scstc.github.io/mark-to-go/?lang=zh#demo)
 
 ## 安装插件
 
@@ -76,7 +76,7 @@
 
 ## 分享笔记
 
-1. 在 Markdown 笔记上右键，选择带 **MTG** 图标的 **MarkToGo**。
+1. 在 Markdown 笔记上右键，选择带 MTG 27 图标的 **MarkToGo**。
 2. 等待处理完成，直接粘贴分享版 Markdown；其中的本地图片引用已替换为图床地址。
 3. Windows 上可在结果弹窗点击 **复制文件**，再到支持文件粘贴的应用中粘贴 `.md` 附件。**复制文本** 用于复制 Markdown 正文；需要保留导出文件时，选择 **保存到 Downloads**。
 
@@ -106,9 +106,40 @@ CLI 默认的 `~/.piclist/config.json` 是另一个文件，**请使用刚才在
 - 保存目录目前需要支持硬链接，例如 NTFS；导出文件不会覆盖已有文件。
 - 语言可选择 **跟随 Obsidian**、**简体中文** 或 **English**。
 
+## 外部助手（MCP）
+
+桌面版 Obsidian 1.11.4 起可用，默认关闭。进入 **设置 → MarkToGo → 外部助手（MCP）→ 设置**。先按需设置 **授权目录**，再开启 **允许本地连接**。目录使用仓库相对路径，例如 `文章/公开`，同时限制笔记和图片。留空允许访问整个仓库中的笔记和图片。每个同时打开的仓库需选择不同端口。
+
+在 **连接客户端** 选择格式后点 **复制配置**。配置含本机访问令牌，只能粘贴到可信的私有配置文件，不要提交到 Git、发送给模型或贴进聊天。
+
+| 客户端 | 配置位置与格式 |
+| --- | --- |
+| Codex TOML | 将 `[mcp_servers.mark_to_go]` 段加入 `~/.codex/config.toml`。Windows 默认路径为 `%USERPROFILE%\.codex\config.toml`。同名段已存在时替换，保留其他配置。 |
+| Claude Code | 将带 `"type": "http"` 的条目合并到私有 `.mcp.json` 的 `mcpServers`。 |
+| Cursor | 合并到 `~/.cursor/mcp.json` 的 `mcpServers`。 |
+| MCP JSON | 适用于接受 `mcpServers`、HTTP URL 和 `headers` 的客户端。 |
+
+重启客户端或重新加载 MCP。Codex 可通过 `codex mcp get mark_to_go` 检查配置，并在会话中用 `/mcp` 核对工具。建议先让助手“检查 MarkToGo 配置并分析 文章/示例.md，暂不上传”，确认后再要求导出。Codex 模板使用 `http_headers` 和 180 秒工具超时。若希望令牌保存在环境变量，可将整个 `http_headers` 行替换为 `bearer_token_env_var = "MARK_TO_GO_TOKEN"`，在启动客户端前设置同名变量，值仅为令牌，不含 `Bearer ` 前缀。
+
+打开一篇 Markdown 笔记后，可以直接对助手说「帮我分享这篇笔记」或「检查这篇笔记的图片」。MarkToGo 会在连接指引和工具说明中提示助手如何选择工具。具体调用由客户端决定。导出会按原有设置处理图片，无需再发单独的上传指令。结果是可分享的 Markdown，不会代发或发布。
+
+省略 `path` 时，分析和导出使用请求到达时的当前 Markdown 视图，并在结果中返回笔记相对路径。若当前是首页、画布等非 Markdown 视图，请先打开目标笔记或指定路径。插件不会回退到上次打开的笔记。指定 `path` 时始终以该路径为准。
+
+| 工具 | 参数与结果 |
+| --- | --- |
+| `mark_to_go_status` | 无参数。返回上传方式和本地配置检查结果，不验证云端权限。 |
+| `mark_to_go_analyze` | 可选 `path`，默认为当前笔记。返回引用数、已解析的图片路径和缺失引用，不上传。 |
+| `mark_to_go_export` | 可选 `path`，默认为当前笔记。返回完整 Markdown、上传和复用数量，包括编辑器中的未保存内容。 |
+| `mark_to_go_convert` | 传入 `markdown`，可选 `sourcePath` 指定解析相对引用的虚拟笔记路径，默认 `draft.md`。返回转换后的 Markdown 和统计。 |
+| `mark_to_go_upload_image` | 默认关闭。传入仓库图片相对路径 `path`，返回在线 URL 和统计。 |
+
+服务使用 Streamable HTTP，仅监听 `127.0.0.1`，默认端口 `27128`，路径 `/mcp`。启用状态、端口和权限仅保存在本机当前仓库，令牌使用 Obsidian 秘密存储。更换令牌或端口后需重新复制配置。每次处理一个工具请求，请求体和 Markdown 各限 1 MiB。关闭连接、卸载插件或关闭仓库会停止服务并取消待处理请求，已上传的对象不会回滚。
+
+**权限与隐私**　持有令牌的客户端可使用已开放的工具。导出会返回完整正文，包括属性和注释，客户端可能把内容发给模型。仅允许访问可信目录。上传前默认弹窗核对图片，含可能命中缓存的图片。关闭单图上传后，导出和转换仍能上传图片。若只需要检查，请在 **工具权限** 中仅启用配置状态和图片分析。MCP 工具不改写笔记，也不操作剪贴板。
+
 ## 隐私说明
 
-仅在你主动导出时，通过本机 PicList CLI 将笔记引用的本地图片上传到所配置的图床，或直接上传到所选阿里云 OSS、AWS S3 桶。请求包含访问密钥 ID 和本机密钥计算出的签名，不发送 Secret 本身。Markdown 正文不上传到图床，不收集遥测。MarkToGo 免费，所选图床可能需要账号或产生费用。
+手动导出或授权的 MCP 调用会通过本机 PicList CLI 将图片上传到所配置的图床，或直接上传到所选阿里云 OSS、AWS S3 桶。请求包含访问密钥 ID 和本机密钥计算出的签名，不发送 Secret 本身。Markdown 正文不上传到图床，不收集遥测。MarkToGo 免费，所选图床可能需要账号或产生费用。
 
 为完成上传和按需保存，插件会访问 Vault 外的 Node.js / PicList、PicList 配置及已安装插件、临时文件，以及 Downloads 或自定义导出目录。使用临时副本保护原图片和配置，详情见[进阶说明](docs/advanced.zh-CN.md)。
 

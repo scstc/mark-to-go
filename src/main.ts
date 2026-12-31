@@ -1,7 +1,9 @@
 import { addIcon, FileSystemAdapter, getLanguage, MarkdownView, Notice, Plugin, removeIcon, requireApiVersion, TFile } from 'obsidian';
 import icon from '../assets/icon-monochrome.svg';
-import { realpath } from 'node:fs/promises';
-import { isAbsolute, relative, resolve } from 'node:path';
+import { resolve } from 'node:path';
+import { vaultResource } from './vault-resource';
+import { McpConnection } from './mcp/connection';
+import { createToolContext } from './mcp/context';
 import { clipboard, remote } from 'electron';
 import { DEFAULT_SETTINGS, loadSettings, MarkToGoSettingTab } from './settings';
 import type { MarkToGoSettings } from './settings';
@@ -24,6 +26,7 @@ import type { AssistantState } from './assistant';
 export default class MarkToGoPlugin extends Plugin {
 	settings: MarkToGoSettings = { ...DEFAULT_SETTINGS };
 	private readonly pending = new Map<string, AbortController>();
+	mcp?: McpConnection;
 	private stopped = false;
 	private uploadCache!: UploadCache;
 	private shareCommand?: Command;
@@ -49,6 +52,24 @@ export default class MarkToGoPlugin extends Plugin {
 		} catch {
 			new Notice(this.t('cacheInitializeFailed'), 12000);
 		}
+		if (this.stopped) return;
+		if (requireApiVersion('1.11.4')) {
+			const key = this.manifest.id + '-mcp';
+			const secrets = this.app.secretStorage;
+			this.mcp = new McpConnection({
+				load: () => this.app.loadLocalStorage(key) as unknown,
+				save: data => this.app.saveLocalStorage(key, data),
+				getSecret: id => secrets.getSecret(id),
+				setSecret: (id, value) => secrets.setSecret(id, value),
+			}, this.manifest.version, (signal, permissions) => {
+				const settings = { ...this.settings };
+				return createToolContext(this.app, adapter.getBasePath(), this.t, settings, signal, permissions,
+					file => this.readLatest(file), this.prepareUploader(settings, signal));
+			});
+			try { await this.mcp.restore(); }
+			catch { if (!this.stopped) new Notice(this.t('mcpFailed')); }
+		}
+		if (this.stopped) return;
 		this.addSettingTab(new MarkToGoSettingTab(this.app, this));
 		this.registerEvent(this.app.workspace.on('file-menu', (menu, file) => {
 			if (!(file instanceof TFile) || file.extension.toLowerCase() !== 'md') return;
@@ -71,6 +92,7 @@ export default class MarkToGoPlugin extends Plugin {
 
 	onunload(): void {
 		this.stopped = true;
+		this.mcp?.stop();
 		this.clipboard.dispose();
 		for (const modal of this.results) modal.close();
 		this.results.clear();
@@ -91,7 +113,7 @@ export default class MarkToGoPlugin extends Plugin {
 	}
 
 	get isSharing(): boolean {
-		return this.pending.size > 0;
+		return this.pending.size > 0 || Boolean(this.mcp?.busy);
 	}
 
 	async clearUploadCache(): Promise<void> {
@@ -122,19 +144,37 @@ export default class MarkToGoPlugin extends Plugin {
 		if (!(file instanceof TFile)) return null;
 		const adapter = this.app.vault.adapter;
 		if (!(adapter instanceof FileSystemAdapter)) throw new MarkToGoError('desktopRequired');
-		let absolute: string;
-		let root: string;
-		try {
-			root = await realpath(adapter.getBasePath());
-			absolute = await realpath(resolve(root, file.path));
-		} catch {
-			return null;
+		return vaultResource(adapter.getBasePath(), file.path);
+	}
+
+	private prepareUploader(settings: MarkToGoSettings, signal: AbortSignal) {
+		// Snapshot the credential with the settings; validate it only if local images need uploading.
+		let secret = '';
+		if (requireApiVersion('1.11.4')) {
+			if (settings.uploadProvider === 'oss') secret = this.app.secretStorage.getSecret(settings.ossSecretName) ?? '';
+			if (settings.uploadProvider === 's3') secret = this.app.secretStorage.getSecret(settings.s3SecretName) ?? '';
 		}
-		const within = relative(root, absolute);
-		if (within === '..' || within.startsWith('../') || within.startsWith('..\\') || isAbsolute(within)) {
-			throw new MarkToGoError('outsideVault');
-		}
-		return { key: file.path, path: absolute };
+		let cacheWarningShown = false;
+		return {
+			secret,
+			open: async () => {
+				const warn = (): void => {
+					if (!this.stopped && !cacheWarningShown) {
+						cacheWarningShown = true;
+						new Notice(this.t('cacheWarning'), 12000);
+					}
+				};
+				if (settings.uploadProvider === 'oss' || settings.uploadProvider === 's3') {
+					if (requireApiVersion('1.11.4')) {
+						return settings.uploadProvider === 's3'
+							? createS3Uploader(settings, secret, this.uploadCache, warn, signal)
+							: createOssUploader(settings, secret, this.uploadCache, warn, signal);
+					}
+					throw new MarkToGoError(settings.uploadProvider === 's3' ? 's3UpgradeRequired' : 'ossUpgradeRequired');
+				}
+				return createCachedUploader(settings, this.uploadCache, warn, signal);
+			},
+		};
 	}
 
 	async share(file: TFile): Promise<void> {
@@ -147,34 +187,12 @@ export default class MarkToGoPlugin extends Plugin {
 		try {
 			notice = this.showAssistantNotice(this.t('preparing'), 'checking');
 			const settings = { ...this.settings };
-			// Snapshot the credential with the settings; validate it only if local images need uploading.
-			let secret = '';
-			if (requireApiVersion('1.11.4')) {
-				if (settings.uploadProvider === 'oss') secret = this.app.secretStorage.getSecret(settings.ossSecretName) ?? '';
-				if (settings.uploadProvider === 's3') secret = this.app.secretStorage.getSecret(settings.s3SecretName) ?? '';
-			}
 			const name = file.name;
-			let cacheWarningShown = false;
+			const uploader = this.prepareUploader(settings, controller.signal);
 			const result = await shareMarkdown(await this.readLatest(file), {
 				translate: this.t,
 				resolve: (target) => this.resolveImage(target, file),
-				openUploader: async () => {
-					const warn = (): void => {
-						if (!this.stopped && !cacheWarningShown) {
-							cacheWarningShown = true;
-							new Notice(this.t('cacheWarning'), 12000);
-						}
-					};
-					if (settings.uploadProvider === 'oss' || settings.uploadProvider === 's3') {
-						if (requireApiVersion('1.11.4')) {
-							return settings.uploadProvider === 's3'
-								? createS3Uploader(settings, secret, this.uploadCache, warn, controller.signal)
-								: createOssUploader(settings, secret, this.uploadCache, warn, controller.signal);
-						}
-						throw new MarkToGoError(settings.uploadProvider === 's3' ? 's3UpgradeRequired' : 'ossUpgradeRequired');
-					}
-					return createCachedUploader(settings, this.uploadCache, warn, controller.signal);
-				},
+				openUploader: uploader.open,
 				copy: (content) => this.clipboard.write(ticket, async () => {
 					notice?.updateMessage(this.t('copying'));
 					clipboard.writeText(content);

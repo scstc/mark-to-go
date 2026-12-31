@@ -2,15 +2,15 @@
 
 [快速上手](../README.zh-CN.md) · [English](advanced.md)
 
-<img src="../assets/icon.svg" alt="MarkToGo MTG icon" width="96" height="96">
+<img src="../assets/icon.svg" alt="MarkToGo 字标 MTG、27 和 AI 星芒" width="96" height="96">
 
 [GitHub：scstc/mark-to-go](https://github.com/scstc/mark-to-go)
 
-Export portable Markdown from Obsidian with images hosted through PicList, Alibaba Cloud OSS or AWS S3. Right-click a note → **MarkToGo**. The export is copied to the clipboard; saving to Downloads is optional. Original notes and attachments stay unchanged. Desktop only, with English and Simplified Chinese interfaces. Referenced local images are sent to your configured image host only when you export; note text is not uploaded and no telemetry is collected.
+Export portable Markdown from Obsidian with images hosted through PicList, Alibaba Cloud OSS or AWS S3. Right-click a note → **MarkToGo**. The export is copied to the clipboard; saving to Downloads is optional. Original notes and attachments stay unchanged. Desktop only, with English and Simplified Chinese interfaces. Authorized MCP clients can receive exported Markdown and request image uploads. No telemetry is collected.
 
 为 Obsidian 笔记生成可直接分享的 Markdown：右键选择 **MarkToGo**，通过本机 PicList CLI、阿里云 OSS 或 AWS S3 上传图片和 SVG，替换分享版中的资源地址，并复制全文到剪贴板。需要本地文件时，再从结果弹窗点击保存。OSS、S3 配置与最小权限说明见[快速上手](../README.zh-CN.md#选择上传方式)。
 
-当前版本 `26.4.6`，修正官网与插件的社区扫描范围；`26.4.5` 起支持阿里云 OSS 与 AWS S3 直连。真实图床分享流程已在 Windows / Obsidian / PicList-Core 3.0.2 环境下完成实际使用验证，OSS 已通过真实桶上传及缓存复用验证；S3 已通过签名向量和本地传输测试，尚未使用真实 AWS 桶验证。
+`27.1.1` 新增可选的[外部助手连接](../README.zh-CN.md#外部助手mcp)。桌面版 Obsidian 1.11.4 及以上可以通过 MCP 导出当前笔记，默认关闭连接。真实图床分享流程已在 Windows / Obsidian / PicList-Core 3.0.2 环境下完成实际使用验证，OSS 已通过真实桶上传及缓存复用验证；S3 已通过签名向量和本地传输测试，尚未使用真实 AWS 桶验证。
 
 ## 版本命名
 
@@ -25,7 +25,7 @@ Export portable Markdown from Obsidian with images hosted through PicList, Aliba
 1. 安装本插件，在 **设置 → 第三方插件** 中启用 **MarkToGo**。
 2. 推荐在插件设置中直连阿里云 OSS 或 AWS S3，填写桶信息并通过秘密存储配置密钥；需要 Obsidian 1.11.4+，无需额外安装 PicList 或 Node.js。
 3. 也可沿用 PicList：先配置桌面 PicList 的默认图床，再安装 Node.js 和 PicList-Core CLI（`npm install -g piclist`）。该包提供的命令是 `picgo`，请勿混用原版 PicGo CLI。
-4. 在文件列表中右键目标 Markdown 笔记，选择带 **MTG** 图标的 **MarkToGo**。中英文界面使用相同菜单名称，命令面板也提供对应的当前笔记操作。
+4. 在文件列表中右键目标 Markdown 笔记，选择带 MTG 27 图标的 **MarkToGo**。中英文界面使用相同菜单名称，命令面板也提供对应的当前笔记操作。
 5. 图片处理完成后，分享版 Markdown 全文自动复制到剪贴板，默认不创建本地导出文件。
 6. Windows 上可点击 **Copy file / 复制文件**，再到支持文件粘贴的应用中粘贴 `.md` 附件；**Copy text / 复制文本** 用于重新复制正文。需要保留本地导出文件时，点击 **Save to Downloads / 保存到 Downloads**，保存为 `<原文件名>.shared.md`。若设置了其他导出目录，保存按钮为 **Save Markdown / 保存 Markdown**。
 
@@ -136,7 +136,7 @@ Obsidian 行内、多行及未闭合的 `%%` 注释内图片不会上传，但�
 
 已完成：
 
-- [x] 注册带自定义 **MTG** 图标的 Markdown 文件右键 **MarkToGo**，并提供当前笔记命令。
+- [x] 注册带自定义 MTG 27 图标的 Markdown 文件右键 **MarkToGo**，并提供当前笔记命令。
 - [x] 打开 B、右键 A 时处理 A；读取编辑器中的最新内容。
 - [x] 支持 Wiki、标准及引用式图片，处理显示参数、中文和空格路径。
 - [x] 同次分享去重；跳过示例代码及已有网络图片。
@@ -176,7 +176,7 @@ npm run lint
 
 `npm run lint` 使用 Obsidian 推荐规则检查插件源码和打包的 Emotion Ball JavaScript，任何警告都会使检查失败。`npm run build` 还会核对生产构建输入，阻止官网代码混入插件、检查 ESLint 能识别的动态代码执行、确认第三方完整声明及发布文件与版本一致；CI 和自动发版都必须通过这些检查。社区仍可能显示文件系统、子进程与剪贴板等实际功能对应的能力提示。原版 Emotion Ball 的[非商业许可](../src/vendor/emotion-ball/LICENSE)仍然适用，不属于 MarkToGo 第一方代码的 0-BSD 许可范围。
 
-2026-11-01 的依赖审计：运行依赖没有已报告漏洞。通过兼容更新 `brace-expansion`、`fast-uri`、`js-yaml` 消除了开发依赖的 3 项高危告警；完整审计仍有 23 项中等告警，来自 `minimatch` 及 Obsidian lint 工具嵌套的 `moment`，并沿开发工具依赖链传播，npm 未提供兼容的自动修复。这些工具依赖没有进入插件产物。CI 和发版流程会审计运行依赖；剩余开发告警需要后续兼容升级工具链，不能说所有依赖都已清零。
+2026-12-31 对 `27.1.1` 的依赖审计中，运行依赖未报告漏洞。开发工具链兼容更新了 `cross-spawn`、`js-yaml` 和 `semver`。完整审计仍有 13 项中等告警，源于 `minimatch` 8/9/10 和 lint 工具嵌套的 `moment` 2.29.4。上游已提供修复版本，npm 建议升级至超出当前兼容范围的 `eslint-plugin-obsidianmd` 0.6.0，需单独验证。这些工具依赖没有进入插件产物。
 
 官网是独立项目：在 `docs/site/` 中运行 `npm ci` 和 `npm run build`。GitHub Pages 的公开地址保持不变。
 
@@ -186,7 +186,7 @@ npm run lint
 
 自动发版：同步四个版本文件后，推送与版本完全一致的标签，例如 `git tag 26.4.1` 和 `git push origin 26.4.1`。GitHub Actions 会校验标签、运行测试和 lint、构建，再发布公开 release，并附上 Obsidian 安装所需的独立资源文件。构建和测试失败时不会发布。
 
-图标：`assets/icon.svg` 是彩色 **MTG** 字标，`assets/icon.png` 是 512 像素 PNG，`assets/icon-monochrome.svg` 是菜单使用的主题自适应单色版本，随构建嵌入插件，无需另行安装图标文件。
+新版图标沿用 MTG 字标，下方的 27 代表 2027 年，金色四角星代表 AI 助手。`assets/icon.svg` 是彩色矢量图，`assets/icon.png` 是 512 像素 PNG，`assets/icon-monochrome.svg` 是菜单使用的主题自适应单色版本，随构建嵌入插件，无需另行安装图标文件。
 
 Vault 外部访问限于功能所需的 Node.js / PicList CLI、PicList 配置及插件、临时目录和导出目标。不要提交 `main.js`、`node_modules/`、用户配置或云端密钥。
 

@@ -1,4 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <title>MarkToGo</title>
-  <path d="M4 21V3h10l6 6v3M14 3v6h6M7 17v-5l3 3 3-3v5m3 4 6-6m-4 0h4v4M4 21h8"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 16 16" aria-hidden="true">
+  <title>MarkToGo — MTG 27</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M.7 6.5v-5l2 2.8 2-2.8v5M6.5 1.5h3m-1.5 0v5"/>
+    <path d="M14.5 2.2c-.8-1.2-3-1.1-3 .8v2c0 2 3 2 3 0v-.7h-1.2"/>
+    <path d="M6.6 10.5c.3-1.6 3-1.6 3 .2 0 1.3-2 1.7-3.1 3.8h3.2M11.8 9.5h3.1l-2.4 5"/>
+  </g>
+  <path fill="currentColor" stroke="none" d="M2.9 9q.6 2.3 2.6 2.7.4.2 0 .4-2 .5-2.6 2.7-.2.4-.4 0-.5-2.2-2.3-2.7-.4-.2 0-.4 1.8-.4 2.3-2.7.2-.4.4 0Z"/>
 </svg>

@@ -10,8 +10,9 @@ import type { MessageKey } from './i18n';
 import type { OssOptions } from './oss-config';
 import type { S3Options } from './s3-config';
 import { renderAssistantPreview } from './assistant-preview';
+import { McpSettings } from './mcp/settings';
 
-interface SettingRow {
+export interface SettingRow {
 	name: string;
 	desc: string;
 	render?: (setting: Setting) => void | (() => void);
@@ -52,6 +53,7 @@ export function loadSettings(saved: Partial<MarkToGoSettings> | null | undefined
 }
 
 export class MarkToGoSettingTab extends PluginSettingTab {
+	private readonly mcp = new McpSettings();
 	private readonly previewCleanups = new Set<() => void>();
 
 	constructor(app: App, private readonly plugin: MarkToGoPlugin) {
@@ -129,6 +131,7 @@ export class MarkToGoSettingTab extends PluginSettingTab {
 				}));
 		} },
 		...this.providerRows(),
+		...this.mcp.rows(this.plugin, () => this.refresh()),
 		this.pathRow(t('outputName'), t('outputDescription'), 'outputDirectory', t('outputPlaceholder')),
 		{ name: t('timeoutName'), desc: t('timeoutDescription'), render: setting => {
 			setting.addText((text) => {

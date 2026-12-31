@@ -46,9 +46,12 @@ const context = await esbuild.context({
 });
 
 if (prod) {
-	const result = await context.rebuild();
-	await checkPluginBuild(result.metafile);
-	process.exit(0);
+	try {
+		const result = await context.rebuild();
+		await checkPluginBuild(result.metafile);
+	} finally {
+		await context.dispose();
+	}
 } else {
 	await context.watch();
 }

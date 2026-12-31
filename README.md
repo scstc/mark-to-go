@@ -1,6 +1,6 @@
 # MarkToGo
 
-<img src="assets/icon.svg" alt="MarkToGo MTG icon" width="80" height="80">
+<img src="assets/icon.png?v=mtg-27" alt="MarkToGo logo with multicolor MTG lettering, a gold AI spark and an orange-red 27" width="96" height="96">
 
 [简体中文](README.zh-CN.md) · [Website](https://scstc.github.io/mark-to-go/?lang=en) · [User guide](https://scstc.github.io/mark-to-go/?lang=en#guide-install) · [Release history](https://scstc.github.io/mark-to-go/?lang=en#releases) · [Latest release](https://github.com/scstc/mark-to-go/releases/latest) · [Obsidian directory](https://community.obsidian.md/plugins/mark-to-go)
 
@@ -8,7 +8,7 @@ Share an Obsidian note without sending its images separately. **MarkToGo uploads
 
 ## Usage walkthrough
 
-<a href="https://scstc.github.io/mark-to-go/usage-demo-en-animated.png?v=hd-2880">
+<a href="https://scstc.github.io/mark-to-go/usage-demo-en-animated.png?v=27.1.1">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/site/public/usage-demo-en.png">
     <img src="docs/site/public/usage-demo-en-animated.png" alt="MarkToGo walkthrough: choose OSS or S3, right-click a note, convert local image links and copy the shared Markdown or a file." width="960">
@@ -17,7 +17,7 @@ Share an Obsidian note without sending its images separately. **MarkToGo uploads
 
 A 13-second, 2880 × 1620 animated PNG using a sample note and preset storage; it performs no uploads. **Copy file** is available on Windows. Reduced-motion preferences show a static preview.
 
-[Open the full-size animation](https://scstc.github.io/mark-to-go/usage-demo-en-animated.png?v=hd-2880) · [Play or pause on the website](https://scstc.github.io/mark-to-go/?lang=en#demo)
+[Open the full-size animation](https://scstc.github.io/mark-to-go/usage-demo-en-animated.png?v=27.1.1) · [Play or pause on the website](https://scstc.github.io/mark-to-go/?lang=en#demo)
 
 ## Install
 
@@ -76,7 +76,7 @@ This option supports standard AWS S3 endpoints and long-term IAM access keys. Cu
 
 ## Share a note
 
-1. Right-click a Markdown note and choose **MarkToGo** next to the **MTG** icon.
+1. Right-click a Markdown note and choose **MarkToGo** next to the MTG 27 icon.
 2. Paste the copied Markdown wherever you want to share it. Local image links in this copy now point to your image host.
 3. On Windows, select **Copy file** in the result dialog to paste a `.md` attachment into an app that accepts files. **Copy text** copies the Markdown body instead. Select **Save to Downloads** to keep an exported file.
 
@@ -106,9 +106,40 @@ The CLI's default `~/.piclist/config.json` is a different file. **Use the deskto
 - Saving currently requires a file system with hard-link support, such as NTFS. Exported files never overwrite existing ones.
 - Choose **Follow Obsidian**, **English**, or **简体中文** in the language setting.
 
+## External assistants (MCP)
+
+Optional and off by default. In Obsidian desktop 1.11.4 or later, open **Settings → MarkToGo → External assistants (MCP) → Set up**. Set **Allowed folder** before turning on **Allow local connections**. A vault-relative folder such as `Posts/Public` limits both notes and images. Leaving it blank permits access to notes and images across the vault. Choose a different port for each open vault.
+
+Select a client and **Copy configuration**. The snippet contains a private token. Use a trusted local configuration file and keep it out of Git, prompts and chat.
+
+| Client | Where to put the configuration |
+| --- | --- |
+| Codex TOML | Add or replace the `[mcp_servers.mark_to_go]` block in `~/.codex/config.toml` (Windows default `%USERPROFILE%\.codex\config.toml`). Preserve other entries. |
+| Claude Code | Merge the entry with `"type": "http"` into `mcpServers` in a private `.mcp.json`. |
+| Cursor | Merge into `mcpServers` in `~/.cursor/mcp.json`. |
+| MCP JSON | For clients that support `mcpServers` with HTTP URLs and `headers`. |
+
+Restart the client or reload MCP. In Codex, check the entry with `codex mcp get mark_to_go` and inspect the available tools with `/mcp`. Try asking the assistant to check MarkToGo and analyze `Posts/Example.md` before exporting. The Codex snippet uses `http_headers` and a 180-second tool timeout. To store the token in an environment variable instead, replace the entire `http_headers` line with `bearer_token_env_var = "MARK_TO_GO_TOKEN"`. Set that variable to the raw token without the `Bearer ` prefix before starting the client.
+
+Open a Markdown note and ask your assistant to “share this note” or “check the images in this note.” MarkToGo provides routing hints in its MCP instructions and tool descriptions. The client chooses which tool to call. Export handles image hosting using the existing settings, with no separate upload command. It returns shareable Markdown without sending or publishing it.
+
+Omit `path` to analyze or export the active Markdown note. The tool selects the note when the request arrives and includes its vault-relative path in the result. With a dashboard, canvas or another non-Markdown view active, open a note or specify its path. An explicit path always takes precedence.
+
+| Tool | Input and result |
+| --- | --- |
+| `mark_to_go_status` | No arguments. Returns provider and local configuration readiness without checking cloud permissions. |
+| `mark_to_go_analyze` | Optional note `path`, defaults to the active note. Lists the reference count, resolved images and missing references without uploading. |
+| `mark_to_go_export` | Optional note `path`, defaults to the active note. Returns full Markdown including unsaved editor changes, plus upload and reuse counts. |
+| `mark_to_go_convert` | Supply `markdown` and optionally a virtual note `sourcePath` for relative links (default `draft.md`). Returns converted Markdown and counts. |
+| `mark_to_go_upload_image` | Off by default. Supply a vault-relative image `path` to receive a hosted URL and counts. |
+
+Streamable HTTP listens only on `127.0.0.1` at `/mcp` (default port `27128`). Connection preferences are local to this device and vault. Tokens use Obsidian secret storage. Copy the configuration again after replacing a token or changing ports. One tool call runs at a time. Request bodies and Markdown each have a 1 MiB limit. Disabling connections, unloading the plugin or closing the vault stops the listener and cancels pending requests. Completed uploads remain on the host.
+
+**Permissions and privacy**. Clients with the token can use enabled tools. Exports return the entire note, including properties and comments. The client may forward results to a model. Limit access to trusted folders. By default, review images before processing, including potential cache hits. Export and conversion can upload images even with single-image upload disabled. For read-only checks, enable only status and analysis under **Tool permissions**. Tool calls leave notes and the clipboard unchanged.
+
 ## Privacy
 
-Only an explicit export sends referenced local images through your PicList CLI to your configured image host, or directly to your chosen Alibaba Cloud OSS or AWS S3 bucket. Authentication uses the access key ID and a signature derived from the locally stored secret; the secret itself is not sent. Note text is not uploaded to the image host, and MarkToGo collects no telemetry. MarkToGo is free; your chosen host may require an account or payment.
+Manual exports and authorized MCP calls send local images through your PicList CLI to your configured image host, or directly to your chosen Alibaba Cloud OSS or AWS S3 bucket. Authentication uses the access key ID and a signature derived from the locally stored secret. The secret itself is not sent. Note text is not uploaded to the image host, and MarkToGo collects no telemetry. MarkToGo is free. Your chosen host may require an account or payment.
 
 To upload and save exports, the plugin accesses Node.js/PicList, your PicList configuration and installed plugins, temporary files, and Downloads or your chosen export folder outside the vault. Temporary copies protect the original images and configuration. See the [advanced guide](docs/advanced.md) for details.
 

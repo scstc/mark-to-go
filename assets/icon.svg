@@ -1,8 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title">
-  <title id="title">MarkToGo — a note ready to go</title>
-  <rect width="256" height="256" rx="56" fill="#103b30"/>
-  <path d="M56 200V56h92l52 52v92Z" fill="#edf7ef"/>
-  <path d="M148 56v52h52Z" fill="#92d8b3"/>
-  <path d="M80 170v-53l27 28 27-28v53" fill="none" stroke="#103b30" stroke-width="13" stroke-linecap="square" stroke-linejoin="miter"/>
-  <path d="m157 173 54-54m-31 0h31v31" fill="none" stroke="#178461" stroke-width="15" stroke-linecap="butt" stroke-linejoin="miter"/>
+  <title id="title">MarkToGo — MTG 27</title>
+  <defs>
+    <linearGradient id="ink" x1="0%" y1="0%" x2="70%" y2="100%">
+      <stop stop-color="#2d2656"/>
+      <stop offset="1" stop-color="#100f24"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="55" fill="url(#ink)"/>
+  <g fill="none" stroke-width="17" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="#00a4ef" d="M36 121V53l26 37 26-37v68"/>
+    <path stroke="#7fba00" d="M114 53h40m-20 0v68"/>
+    <path stroke="#ffb900" d="M220 65c-3-8-10-13-20-13-14 0-22 9-22 23v23c0 14 8 23 22 23s22-9 22-22v-9h-18"/>
+  </g>
+  <path fill="#ffb900" d="M60 149c1-5 7-5 8 0 4 17 10 23 28 27 5 1 5 7 0 8-18 4-24 10-28 27-1 5-7 5-8 0-4-17-10-23-28-27-5-1-5-7 0-8 18-4 24-10 28-27Z"/>
+  <path fill="none" stroke="#f25022" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" d="M121 167c2-9 10-15 20-15 12 0 20 7 20 17 0 8-5 14-14 20l-27 19h42m21-55h38l-29 55"/>
 </svg>

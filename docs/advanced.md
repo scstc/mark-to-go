@@ -1,6 +1,6 @@
 # MarkToGo advanced guide
 
-<img src="../assets/icon.svg" alt="MarkToGo MTG icon" width="96" height="96">
+<img src="../assets/icon.svg" alt="MarkToGo MTG 27 logo with an AI spark" width="96" height="96">
 
 [Quick start](../README.md) · [简体中文](advanced.zh-CN.md) · [GitHub Releases](https://github.com/scstc/mark-to-go/releases)
 
@@ -24,7 +24,7 @@ Find **MarkToGo** in **Settings → Community plugins → Browse**, then install
 ## Use
 
 1. Choose an upload method in settings. Connect an OSS or AWS S3 bucket directly, or use your existing desktop PicList host as an alternative.
-2. Right-click the target Markdown note in the file explorer and choose **MarkToGo**, next to the **MTG** icon. A command for the current note is also available in the command palette.
+2. Right-click the target Markdown note in the file explorer and choose **MarkToGo**, next to the MTG 27 icon. A command for the current note is also available in the command palette.
 3. The plugin resolves local image references and uploads images that are not already cached. It reads the latest editor contents for an open note, including when you right-click a different note.
 4. The complete exported Markdown is copied to the clipboard. **No exported file is created automatically.**
 5. On Windows, select **Copy file** to paste a `.md` attachment into an app that accepts files, or **Copy text** to copy the Markdown body again. To keep a file, select **Save to Downloads**. A custom export folder changes the save button to **Save Markdown**.
@@ -143,13 +143,13 @@ npm run lint
 
 `npm run lint` checks plugin source and the bundled Emotion Ball JavaScript with the recommended Obsidian rules; any warning fails the check. `npm run build` also verifies the production bundle's inputs, rejects dynamic code execution detected by ESLint, checks complete third-party notices and validates release files and versions. CI and release publication both require these checks. Capability disclosures for filesystem, process and clipboard access may still appear in the community report.
 
-Dependency audit on 2026-11-01: production dependencies have no reported vulnerabilities. Compatible updates to `brace-expansion`, `fast-uri` and `js-yaml` removed three high-severity development dependency findings. The full audit still reports 23 moderate findings propagated through the development toolchain, originating in `minimatch` and the Obsidian lint tool's nested `moment`; npm reports no compatible automatic fix for those chains. They are not included in the plugin bundle. CI and release publication audit production dependencies; remaining development advisories require a separate compatible toolchain upgrade.
+The 2026-12-31 audit for `27.1.1` reported no production vulnerabilities. Compatible updates covered `cross-spawn`, `js-yaml` and `semver`. The full audit still reports 13 moderate findings from `minimatch` 8/9/10 and the lint tool's nested `moment` 2.29.4. Upstream fixes exist, but npm recommends `eslint-plugin-obsidianmd` 0.6.0, outside the current compatible range. That upgrade needs separate validation. These development packages are absent from the plugin bundle.
 
 The documentation website is a separate project: run `npm ci` and `npm run build` from `docs/site/`. Its GitHub Pages URL stays unchanged.
 
 Copy the built `main.js`, `manifest.json`, and `styles.css` into the plugin directory for local testing, then reload only MarkToGo. Do not commit generated `main.js`, `node_modules/`, user configuration, or credentials.
 
-The color MTG icon is `assets/icon.svg`, with a 512-pixel PNG at `assets/icon.png`. The theme-aware monochrome menu icon, `assets/icon-monochrome.svg`, is bundled into the plugin and needs no separate installation.
+The logo pairs the original MTG lettering with 27 for 2027 and a gold star for AI. It comes as `assets/icon.svg` and a 512-pixel PNG at `assets/icon.png`. The theme-aware monochrome menu icon, `assets/icon-monochrome.svg`, is bundled into the plugin and needs no separate installation.
 
 ## Roadmap and limitations
 

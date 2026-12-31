@@ -48,9 +48,10 @@ void test('typed stages announce real work before resource checks, uploads and c
 		assert.equal(f.stages[f.stages.length - 1], 'checking');
 		return resolve(target);
 	};
-	f.deps.openUploader = () => {
+	f.deps.openUploader = paths => {
 		assert.equal(f.stages[f.stages.length - 1], 'uploading');
-		return openUploader();
+		assert.deepEqual(paths, ['image.png'], 'Upload approval must cover the resolved files');
+		return openUploader(paths);
 	};
 	f.deps.copy = content => {
 		assert.equal(f.stages[f.stages.length - 1], 'copying');
